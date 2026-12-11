@@ -19,15 +19,15 @@ order by total_interactions desc, month;
 -- 3. Which contact center had the longest average phone call in Q1?
 -- All Q1 phone calls have a recorded duration, so total_calls is the denominator.
 select
-    contact_center_name
-    , sum(total_calls) as total_calls
-    , sum(total_call_duration) as total_call_minutes
-    , safe_divide(sum(total_call_duration), sum(total_calls)) as avg_call_minutes
-from {{ ref('support_report') }}
-where month >= date '2025-01-01' and month < date '2025-04-01'
-group by contact_center_name
-having sum(total_calls) > 0
-order by avg_call_minutes desc, contact_center_name;
+    report.contact_center_name
+    , sum(report.total_calls) as total_calls
+    , sum(report.total_call_duration) as total_call_minutes
+    , safe_divide(sum(report.total_call_duration), sum(report.total_calls)) as avg_call_minutes
+from {{ ref('support_report') }} as report
+where report.month >= date '2025-01-01' and report.month < date '2025-04-01'
+group by report.contact_center_name
+having sum(report.total_calls) > 0
+order by avg_call_minutes desc, report.contact_center_name;
 
 -- What contributed to Boston's average? Summarize the underlying calls by agent.
 select
